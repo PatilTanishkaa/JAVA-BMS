@@ -8,109 +8,164 @@ import java.util.Date;
 
 public class FastCash extends JFrame implements ActionListener {
 
-    JLabel l1, l2;
-    JButton b1, b2, b3, b4, b5, b6, b7, b8;
-    JTextField t1;
+    JLabel heading, background;
+    JButton b100, b500, b1000, b2000, b5000, b10000, back;
     String pin;
 
     FastCash(String pin) {
+
         this.pin = pin;
-        ImageIcon i1 = new ImageIcon(ClassLoader.getSystemResource("ASimulatorSystem/icons/atm.jpg"));
-        Image i2 = i1.getImage().getScaledInstance(1000, 1180, Image.SCALE_DEFAULT);
-        ImageIcon i3 = new ImageIcon(i2);
-        JLabel l3 = new JLabel(i3);
-        l3.setBounds(0, 0, 960, 1080);
-        add(l3);
 
-        l1 = new JLabel("SELECT WITHDRAWL AMOUNT");
-        l1.setForeground(Color.WHITE);
-        l1.setFont(new Font("System", Font.BOLD, 16));
-
-        b1 = new JButton("Rs 100");
-        b2 = new JButton("Rs 500");
-        b3 = new JButton("Rs 1000");
-        b4 = new JButton("Rs 2000");
-        b5 = new JButton("Rs 5000");
-        b6 = new JButton("Rs 10000");
-        b7 = new JButton("BACK");
-
+        setTitle("Fast Cash");
         setLayout(null);
 
-        l1.setBounds(235, 400, 700, 35);
-        l3.add(l1);
+        ImageIcon i1 = new ImageIcon(ClassLoader.getSystemResource("ASimulatorSystem/icons/atm.jpg"));
+        Image i2 = i1.getImage().getScaledInstance(1000,1180,Image.SCALE_SMOOTH);
+        ImageIcon i3 = new ImageIcon(i2);
 
-        b1.setBounds(170, 499, 150, 35);
-        l3.add(b1);
+        background = new JLabel(i3);
+        background.setBounds(0,0,960,1080);
+        add(background);
 
-        b2.setBounds(390, 499, 150, 35);
-        l3.add(b2);
+        heading = new JLabel("SELECT WITHDRAWAL AMOUNT");
+        heading.setForeground(Color.WHITE);
+        heading.setFont(new Font("Arial",Font.BOLD,18));
+        heading.setBounds(200,400,350,30);
+        background.add(heading);
 
-        b3.setBounds(170, 543, 150, 35);
-        l3.add(b3);
+        b100 = new JButton("Rs 100");
+        b500 = new JButton("Rs 500");
+        b1000 = new JButton("Rs 1000");
+        b2000 = new JButton("Rs 2000");
+        b5000 = new JButton("Rs 5000");
+        b10000 = new JButton("Rs 10000");
+        back = new JButton("BACK");
 
-        b4.setBounds(390, 543, 150, 35);
-        l3.add(b4);
+        JButton[] buttons={
+                b100,b500,b1000,b2000,
+                b5000,b10000,back
+        };
 
-        b5.setBounds(170, 588, 150, 35);
-        l3.add(b5);
+        int x1=170,x2=390,y=499;
 
-        b6.setBounds(390, 588, 150, 35);
-        l3.add(b6);
+        for(int i=0;i<buttons.length;i++){
 
-        b7.setBounds(390, 633, 150, 35);
-        l3.add(b7);
+            JButton btn=buttons[i];
 
-        b1.addActionListener(this);
-        b2.addActionListener(this);
-        b3.addActionListener(this);
-        b4.addActionListener(this);
-        b5.addActionListener(this);
-        b6.addActionListener(this);
-        b7.addActionListener(this);
+            btn.setBounds((i%2==0)?x1:x2,y,150,35);
 
-        setSize(960, 1080);
-        setLocation(500, 0);
+            if(btn==back){
+                btn.setBounds(390,633,150,35);
+                btn.setBackground(new Color(204,0,0));
+            }else{
+                btn.setBackground(new Color(0,102,204));
+            }
+
+            btn.setForeground(Color.WHITE);
+            btn.setFocusPainted(false);
+            btn.setFont(new Font("Arial",Font.BOLD,14));
+            btn.addActionListener(this);
+
+            background.add(btn);
+
+            if(i%2==1)
+                y+=45;
+        }
+
+        setSize(960,1080);
+        setLocation(500,0);
         setUndecorated(true);
         setVisible(true);
 
     }
-
+    
+    @Override
     public void actionPerformed(ActionEvent ae) {
-        try {
-            String amount = ((JButton)ae.getSource()).getText().substring(3); //k
-            Conn c = new Conn();
-            ResultSet rs = c.s.executeQuery("select * from bank where pin = '"+pin+"'");
-            int balance = 0;
-            while (rs.next()) {
-                if (rs.getString("type").equals("Deposit")) {
-                    balance += Integer.parseInt(rs.getString("amount"));
-                } else {
-                    balance -= Integer.parseInt(rs.getString("amount"));
+
+        if(ae.getSource()==back){
+
+            dispose();
+            new Transaction(pin);
+            return;
+        }
+
+        try{
+
+            String amount=((JButton)ae.getSource()).getText().substring(3).trim();
+
+            Conn conn=new Conn();
+
+            PreparedStatement ps=
+                    conn.c.prepareStatement(
+                            "SELECT * FROM bank WHERE pin=?");
+
+            ps.setString(1,pin);
+
+            ResultSet rs=ps.executeQuery();
+
+            int balance=0;
+
+            while(rs.next()){
+
+                String type=rs.getString("type");
+                int amt=Integer.parseInt(rs.getString("amount"));
+
+                if(type.equalsIgnoreCase("Deposit")){
+
+                    balance+=amt;
+
+                }else if(type.equalsIgnoreCase("Withdrawl")){
+
+                    balance-=amt;
+
                 }
-            } String num = "17";
-            if (ae.getSource() != b7 && balance < Integer.parseInt(amount)) {
-                JOptionPane.showMessageDialog(null, "Insuffient Balance");
-                return;
+
             }
 
-            if (ae.getSource() == b7) {
-                this.setVisible(false);
-                new Transaction(pin).setVisible(true);
-            }else{
-                Date date = new Date();
-                c.s.executeUpdate("insert into bank values('"+pin+"', '"+date+"', 'Withdrawl', '"+amount+"')");
-                JOptionPane.showMessageDialog(null, "Rs. "+amount+" Debited Successfully");
-                    
-                setVisible(false);
-                new Transaction(pin).setVisible(true);
+            if(balance<Integer.parseInt(amount)){
+
+                JOptionPane.showMessageDialog(this,
+                        "Insufficient Balance");
+
+                return;
+
             }
-        } catch (Exception e) {
+
+            PreparedStatement insert=
+                    conn.c.prepareStatement(
+                            "INSERT INTO bank(pin,date,type,amount) VALUES(?,?,?,?)");
+
+            insert.setString(1,pin);
+            insert.setString(2,new Date().toString());
+            insert.setString(3,"Withdrawl");
+            insert.setString(4,amount);
+
+            insert.executeUpdate();
+
+            JOptionPane.showMessageDialog(this,
+                    "₹ "+amount+" Debited Successfully");
+
+            dispose();
+
+            new Transaction(pin);
+
+        }
+
+        catch(Exception e){
+
             e.printStackTrace();
+
+            JOptionPane.showMessageDialog(this,
+                    "Transaction Failed.");
+
         }
 
     }
 
-    public static void main(String[] args) {
+    public static void main(String args[]){
+
         new FastCash("").setVisible(true);
+
     }
+
 }

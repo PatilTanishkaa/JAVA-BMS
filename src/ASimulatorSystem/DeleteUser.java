@@ -7,83 +7,174 @@ import java.sql.*;
 
 public class DeleteUser extends JFrame implements ActionListener {
 
-    JTextField frnoField;
+    JLabel title, formLabel;
+    JTextField formField;
     JButton deleteBtn, backBtn;
 
     DeleteUser() {
-        setTitle("Delete User Account");
 
-        JLabel title = new JLabel("Delete User");
-        title.setFont(new Font("Raleway", Font.BOLD, 24));
-        title.setBounds(150, 30, 200, 30);
+        setTitle("Delete User");
+        setSize(500,300);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLayout(null);
+
+        getContentPane().setBackground(Color.WHITE);
+
+        title = new JLabel("Delete User Account");
+        title.setFont(new Font("Arial", Font.BOLD, 24));
+        title.setForeground(new Color(0,102,204));
+        title.setBounds(120,20,300,30);
         add(title);
 
-        JLabel cardLabel = new JLabel("Enter form Number:");
-        cardLabel.setFont(new Font("Raleway", Font.PLAIN, 16));
-        cardLabel.setBounds(50, 100, 200, 25);
-        add(cardLabel);
+        formLabel = new JLabel("Form Number");
+        formLabel.setFont(new Font("Arial", Font.BOLD,16));
+        formLabel.setBounds(50,90,120,30);
+        add(formLabel);
 
-        frnoField = new JTextField();
-        frnoField.setFont(new Font("Raleway", Font.PLAIN, 16));
-        frnoField.setBounds(220, 100, 200, 25);
-        add(frnoField);
+        formField = new JTextField();
+        formField.setBounds(180,90,220,30);
+        add(formField);
 
-        deleteBtn = new JButton("Delete");
-        deleteBtn.setBounds(100, 180, 100, 30);
-        deleteBtn.setBackground(Color.BLACK);
+        deleteBtn = new JButton("DELETE");
+        deleteBtn.setBounds(90,170,120,35);
+        deleteBtn.setBackground(new Color(204,0,0));
         deleteBtn.setForeground(Color.WHITE);
+        deleteBtn.setFocusPainted(false);
         deleteBtn.addActionListener(this);
         add(deleteBtn);
 
-        backBtn = new JButton("Back");
-        backBtn.setBounds(250, 180, 100, 30);
-        backBtn.setBackground(Color.GRAY);
+        backBtn = new JButton("BACK");
+        backBtn.setBounds(250,170,120,35);
+        backBtn.setBackground(new Color(0,102,204));
         backBtn.setForeground(Color.WHITE);
+        backBtn.setFocusPainted(false);
         backBtn.addActionListener(this);
         add(backBtn);
 
-        setLayout(null);
-        setSize(500, 300);
-        setLocation(600, 300);
-        getContentPane().setBackground(Color.WHITE);
         setVisible(true);
     }
 
+    @Override
     public void actionPerformed(ActionEvent ae) {
-        if (ae.getSource() == deleteBtn) {
-            String frno = frnoField.getText();
 
-            if (frno.isEmpty()) {
-                JOptionPane.showMessageDialog(null, "from number cannot be empty.");
+        if(ae.getSource()==deleteBtn){
+
+            String formno = formField.getText().trim();
+
+            if(formno.isEmpty()){
+                JOptionPane.showMessageDialog(this,
+                        "Please enter Form Number.");
                 return;
             }
 
-            try {
-                Conn c = new Conn();
-                String checkQuery = "SELECT * FROM users WHERE formno = '" + frno + "'";
-                ResultSet rs = c.s.executeQuery(checkQuery);
+            int option = JOptionPane.showConfirmDialog(
+                    this,
+                    "Are you sure you want to delete this user?",
+                    "Confirm",
+                    JOptionPane.YES_NO_OPTION);
 
-                if (rs.next()) {
-                    int confirm = JOptionPane.showConfirmDialog(null, "Are you sure you want to delete this account?", "Confirm Deletion", JOptionPane.YES_NO_OPTION);
-                    if (confirm == JOptionPane.YES_OPTION) {
-                        String deleteQuery = "DELETE FROM users WHERE formno = '" + frno + "'";
-                        c.s.executeUpdate(deleteQuery);
-                        JOptionPane.showMessageDialog(null, "User deleted successfully.");
-                    }
-                } else {
-                    JOptionPane.showMessageDialog(null, "User not found.");
-                }
-
-            } catch (Exception e) {
-                JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
+            if(option != JOptionPane.YES_OPTION){
+                return;
             }
 
-        } else if (ae.getSource() == backBtn) {
-            this.setVisible(false);
+            try{
+
+                Conn conn = new Conn();
+
+                conn.c.setAutoCommit(false);
+
+                // Get PIN from login table
+                PreparedStatement ps =
+                        conn.c.prepareStatement(
+                                "SELECT pin FROM login WHERE formno=?");
+
+                ps.setString(1, formno);
+
+                ResultSet rs = ps.executeQuery();
+
+                if(!rs.next()){
+
+                    JOptionPane.showMessageDialog(this,
+                            "User not found.");
+
+                    conn.c.rollback();
+                    return;
+                }
+
+                String pin = rs.getString("pin");
+
+                // Delete Bank Transactions
+                PreparedStatement p1 =
+                        conn.c.prepareStatement(
+                                "DELETE FROM bank WHERE pin=?");
+
+                p1.setString(1,pin);
+                p1.executeUpdate();
+
+                // Delete Login
+                PreparedStatement p2 =
+                        conn.c.prepareStatement(
+                                "DELETE FROM login WHERE formno=?");
+
+                p2.setString(1,formno);
+                p2.executeUpdate();
+
+                // Delete Signup3
+                PreparedStatement p3 =
+                        conn.c.prepareStatement(
+                                "DELETE FROM signup3 WHERE formno=?");
+
+                p3.setString(1,formno);
+                p3.executeUpdate();
+
+                // Delete Signup2
+                PreparedStatement p4 =
+                        conn.c.prepareStatement(
+                                "DELETE FROM signup2 WHERE formno=?");
+
+                p4.setString(1,formno);
+                p4.executeUpdate();
+
+                // Delete Signup
+                PreparedStatement p5 =
+                        conn.c.prepareStatement(
+                                "DELETE FROM signup WHERE formno=?");
+
+                p5.setString(1,formno);
+                p5.executeUpdate();
+
+                conn.c.commit();
+
+                JOptionPane.showMessageDialog(this,
+                        "User deleted successfully.");
+
+                formField.setText("");
+
+            }catch(Exception e){
+
+                e.printStackTrace();
+
+                JOptionPane.showMessageDialog(this,
+                        "Error while deleting user.");
+
+            }
+
         }
+
+        if(ae.getSource()==backBtn){
+
+            dispose();
+            new AdminDashboard();
+
+        }
+
     }
 
-    public static void main(String[] args) {
+    public static void main(String args[]){
+
         new DeleteUser();
+
     }
+
 }

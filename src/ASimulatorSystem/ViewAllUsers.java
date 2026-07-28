@@ -44,26 +44,36 @@ public class ViewAllUsers extends JFrame {
         setVisible(true);
     }
 
-    private void loadUserData() {
+private void loadUserData() {
     try {
-        Conn c = new Conn(); // Assuming you have a Conn class for DB connection
-        String query = "SELECT u.name, s.cardnumber, s.pin FROM users u JOIN signup3 s ON u.formno = s.formno";
+        Conn c = new Conn();
+
+        String query = "SELECT u.formno, u.name, s.cardnumber, s.pin " +
+                       "FROM users u JOIN signup3 s ON u.formno = s.formno";
+
         ResultSet rs = c.s.executeQuery(query);
 
         StringBuilder sb = new StringBuilder();
-        sb.append(String.format("%-20s%-25s%-10s\n", "Name", "Card Number", "PIN"));
-        sb.append("--------------------------------------------------------------\n");
+
+        sb.append(String.format("%-12s %-20s %-22s %-10s\n",
+                "Form No", "Name", "Card Number", "PIN"));
+        sb.append("--------------------------------------------------------------------------\n");
 
         while (rs.next()) {
+            String formno = rs.getString("formno");
             String name = rs.getString("name");
             String cardno = rs.getString("cardnumber");
             String pin = rs.getString("pin");
-            sb.append(String.format("%-20s%-25s%-10s\n", name, cardno, pin));
+
+            sb.append(String.format("%-12s %-20s %-22s %-10s\n",
+                    formno, name, cardno, pin));
         }
 
         textArea.setText(sb.toString());
+
     } catch (Exception e) {
-        JOptionPane.showMessageDialog(null, "⚠️ Error loading data: " + e.getMessage());
+        JOptionPane.showMessageDialog(null,
+                "Error loading data: " + e.getMessage());
     }
 }
 

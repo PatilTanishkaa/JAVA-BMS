@@ -1,32 +1,26 @@
 package ASimulatorSystem;
 
-import java.sql.*;  
+import java.sql.*;
 
-public class Conn{
+public class Conn {
+
     Connection c;
     Statement s;
-    public Conn(){  
-        try{  
-            Class.forName("com.mysql.cj.jdbc.Driver");  
-            c = DriverManager.getConnection("jdbc:mysql://localhost:3306/bankmanagementsystem", "root", "tanu@2005");
-                      s =c.createStatement(); 
-        }catch(Exception e){ 
+
+    public Conn() {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            c = DriverManager.getConnection(
+               "jdbc:mysql://localhost:3306/bankmanagementsystem",
+                "root",
+                "your-password"
+            );
+
+            s = c.createStatement();
+
+        } catch (Exception e) {
             System.out.println(e);
-        }  
-    }  
+        }
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

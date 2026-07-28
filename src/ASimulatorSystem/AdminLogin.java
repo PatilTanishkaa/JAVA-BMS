@@ -3,133 +3,201 @@ package ASimulatorSystem;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.sql.*;
 
 public class AdminLogin extends JFrame implements ActionListener {
+
     JTextField userField;
     JPasswordField passField;
     JButton loginBtn, backBtn;
+    JCheckBox showPassword;
 
     AdminLogin() {
-        setTitle("Admin Login");
+
+        setTitle("Swift ATM Simulator - Admin Login");
         setSize(900, 500);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setResizable(false);
         setLayout(new BorderLayout());
 
-        // Left Panel (Login Area)
+        // ================= LEFT PANEL =================
+
         JPanel leftPanel = new JPanel();
         leftPanel.setPreferredSize(new Dimension(450, 500));
         leftPanel.setLayout(null);
-        leftPanel.setBackground(new Color(208, 230, 255)); // Light Blue
+        leftPanel.setBackground(new Color(208, 230, 255));
 
-        // Bank Icon (Top-left)
-        ImageIcon bankIcon = new ImageIcon(ClassLoader.getSystemResource("ASimulatorSystem/icons/bank.png")); // Replace with your path
-        Image bankImg = bankIcon.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
-        JLabel iconLabel = new JLabel(new ImageIcon(bankImg));
-        iconLabel.setBounds(20, 20, 80, 80);
-        leftPanel.add(iconLabel);
+        // Bank Logo
+        ImageIcon bankIcon = new ImageIcon(
+                ClassLoader.getSystemResource("ASimulatorSystem/icons/bank.png"));
 
-        // Welcome Title
-        JLabel title = new JLabel("WELCOME TO THE BANK");
-        title.setFont(new Font("Arial", Font.BOLD, 20));
-        title.setBounds(110, 40, 300, 30);
-        leftPanel.add(title);
+        Image bankImg = bankIcon.getImage().getScaledInstance(80, 80,
+                Image.SCALE_SMOOTH);
 
-        // Admin Icon (centered)
-        ImageIcon adminIcon = new ImageIcon(ClassLoader.getSystemResource("ASimulatorSystem/icons/admin.jpg")); // Replace with your path
-        Image adminImg = adminIcon.getImage().getScaledInstance(70, 70, Image.SCALE_SMOOTH);
-        JLabel adminLabel = new JLabel(new ImageIcon(adminImg));
-        adminLabel.setBounds(190, 100, 70, 70);
-        leftPanel.add(adminLabel);
+        JLabel logo = new JLabel(new ImageIcon(bankImg));
+        logo.setBounds(20, 20, 80, 80);
+        leftPanel.add(logo);
 
-        JLabel loginText = new JLabel("ADMIN LOGIN");
-        loginText.setFont(new Font("Arial", Font.BOLD, 14));
-        loginText.setBounds(185, 175, 100, 20);
-        leftPanel.add(loginText);
+        JLabel bankName = new JLabel("Swift ATM Simulator");
+        bankName.setFont(new Font("Arial", Font.BOLD, 24));
+        bankName.setBounds(110, 35, 300, 30);
+        leftPanel.add(bankName);
+
+        // Admin Image
+        ImageIcon adminIcon = new ImageIcon(
+                ClassLoader.getSystemResource("ASimulatorSystem/icons/admin.jpg"));
+
+        Image adminImg = adminIcon.getImage().getScaledInstance(80, 80,
+                Image.SCALE_SMOOTH);
+
+        JLabel adminImage = new JLabel(new ImageIcon(adminImg));
+        adminImage.setBounds(185, 110, 80, 80);
+        leftPanel.add(adminImage);
+
+        JLabel loginLabel = new JLabel("ADMIN LOGIN");
+        loginLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        loginLabel.setBounds(165, 195, 150, 25);
+        leftPanel.add(loginLabel);
 
         // Username
-        JLabel userLabel = new JLabel("Username:");
-        userLabel.setFont(new Font("Arial", Font.BOLD, 14));
-        userLabel.setBounds(80, 210, 100, 25);
-        leftPanel.add(userLabel);
+        JLabel user = new JLabel("Username");
+        user.setBounds(70, 240, 100, 25);
+        user.setFont(new Font("Arial", Font.BOLD, 15));
+        leftPanel.add(user);
 
         userField = new JTextField();
-        userField.setBounds(180, 210, 180, 25);
+        userField.setBounds(180, 240, 180, 30);
         leftPanel.add(userField);
 
         // Password
-        JLabel passLabel = new JLabel("Password:");
-        passLabel.setFont(new Font("Arial", Font.BOLD, 14));
-        passLabel.setBounds(80, 250, 100, 25);
-        leftPanel.add(passLabel);
+        JLabel pass = new JLabel("Password");
+        pass.setBounds(70, 285, 100, 25);
+        pass.setFont(new Font("Arial", Font.BOLD, 15));
+        leftPanel.add(pass);
 
         passField = new JPasswordField();
-        passField.setBounds(180, 250, 180, 25);
+        passField.setBounds(180, 285, 180, 30);
         leftPanel.add(passField);
 
-        // Buttons
-        loginBtn = new JButton("LOGIN");
-        loginBtn.setBounds(100, 300, 100, 30);
-        loginBtn.setBackground(new Color(0, 102, 204));
-        loginBtn.setForeground(Color.WHITE);
-        loginBtn.setFocusPainted(false);
-        loginBtn.setFont(new Font("Arial", Font.BOLD, 13));
-        loginBtn.addActionListener(this);
-        leftPanel.add(loginBtn);
+        // Show Password
+        showPassword = new JCheckBox("Show Password");
+        showPassword.setBounds(180, 320, 150, 20);
+        showPassword.setBackground(new Color(208,230,255));
 
+        showPassword.addActionListener(e -> {
+            if(showPassword.isSelected())
+                passField.setEchoChar((char)0);
+            else
+                passField.setEchoChar('•');
+        });
+
+        leftPanel.add(showPassword);
+
+        // Buttons
+
+        loginBtn = new JButton("LOGIN");
         backBtn = new JButton("BACK");
-        backBtn.setBounds(220, 300, 100, 30);
-        backBtn.setBackground(new Color(204, 0, 0));
+
+        loginBtn.setBounds(90, 360, 120, 35);
+        backBtn.setBounds(240, 360, 120, 35);
+
+        loginBtn.setBackground(new Color(0,102,204));
+        loginBtn.setForeground(Color.WHITE);
+
+        backBtn.setBackground(new Color(204,0,0));
         backBtn.setForeground(Color.WHITE);
+
+        loginBtn.setFocusPainted(false);
         backBtn.setFocusPainted(false);
-        backBtn.setFont(new Font("Arial", Font.BOLD, 13));
+
+        loginBtn.setFont(new Font("Arial", Font.BOLD, 14));
+        backBtn.setFont(new Font("Arial", Font.BOLD, 14));
+
+        loginBtn.addActionListener(this);
         backBtn.addActionListener(this);
+
+        leftPanel.add(loginBtn);
         leftPanel.add(backBtn);
 
-        // Optional: Bottom Illustration
-        ImageIcon handshake = new ImageIcon(ClassLoader.getSystemResource("ASimulatorSystem/icons/handshake.jpg")); // Replace with your path
-        Image handshakeImg = handshake.getImage().getScaledInstance(300, 100, Image.SCALE_SMOOTH);
-        JLabel handLabel = new JLabel(new ImageIcon(handshakeImg));
-        handLabel.setBounds(80, 350, 300, 100);
-        leftPanel.add(handLabel);
+        // Enter key
+        getRootPane().setDefaultButton(loginBtn);
 
-        // Right Panel (Illustration)
-        JPanel rightPanel = new JPanel();
-        rightPanel.setBackground(new Color(208, 230, 255));
-        rightPanel.setLayout(new BorderLayout());
+        // ================= RIGHT PANEL =================
 
-        ImageIcon loginIllustration = new ImageIcon(ClassLoader.getSystemResource("ASimulatorSystem/icons/login-illustration.jpg")); // Replace with your path
-        Image loginImg = loginIllustration.getImage().getScaledInstance(450, 450, Image.SCALE_SMOOTH);
-        JLabel illustrationLabel = new JLabel(new ImageIcon(loginImg));
-        illustrationLabel.setHorizontalAlignment(JLabel.CENTER);
-        rightPanel.add(illustrationLabel, BorderLayout.CENTER);
+        JPanel rightPanel = new JPanel(new BorderLayout());
+        rightPanel.setBackground(Color.WHITE);
 
-        // Add panels to Frame
+        ImageIcon img = new ImageIcon(
+                ClassLoader.getSystemResource(
+                        "ASimulatorSystem/icons/login-illustration.jpg"));
+
+        Image image = img.getImage().getScaledInstance(430, 430,
+                Image.SCALE_SMOOTH);
+
+        JLabel pic = new JLabel(new ImageIcon(image));
+        pic.setHorizontalAlignment(JLabel.CENTER);
+
+        rightPanel.add(pic, BorderLayout.CENTER);
+
         add(leftPanel, BorderLayout.WEST);
         add(rightPanel, BorderLayout.CENTER);
 
         setVisible(true);
     }
 
+    @Override
     public void actionPerformed(ActionEvent ae) {
-        String username = userField.getText();
-        String password = new String(passField.getPassword());
 
-        if (ae.getSource() == loginBtn) {
-            if (username.equals("admin") && password.equals("admin123")) {
-                JOptionPane.showMessageDialog(null, "Login Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
-                setVisible(false);
-                new AdminDashboard().setVisible(true);
-            } else {
-                JOptionPane.showMessageDialog(null, "Invalid credentials", "Error", JOptionPane.ERROR_MESSAGE);
+        if(ae.getSource()==loginBtn){
+
+            String username = userField.getText().trim();
+            String password = String.valueOf(passField.getPassword());
+
+            if(username.isEmpty() || password.isEmpty()){
+
+                JOptionPane.showMessageDialog(this,
+                        "Please enter Username and Password.");
+
+                return;
             }
-        } else if (ae.getSource() == backBtn) {
-            setVisible(false);
-            new Login().setVisible(true);
+
+            try{
+
+                Conn conn = new Conn();
+
+                String query =
+                        "SELECT * FROM admin WHERE username=? AND password=?";
+
+                PreparedStatement ps =
+                        conn.c.prepareStatement(query);
+
+                ps.setString(1, username);
+                ps.setString(2, password);
+
+                ResultSet rs = ps.executeQuery();
+                if(rs.next()){
+                    JOptionPane.showMessageDialog(this,
+                            "Login Successful!");
+                    dispose();
+                    new AdminDashboard();
+                }else{
+                    JOptionPane.showMessageDialog(this,
+                            "Invalid Username or Password");
+                    passField.setText("");
+                }
+            }catch(Exception e){
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(this,
+                        "Database Connection Failed");
+            }
+        }
+        if(ae.getSource()==backBtn){
+            dispose();
+            new HomePage();
         }
     }
-
-    public static void main(String[] args) {
-        new AdminLogin().setVisible(true);
+    public static void main(String args[]){
+        new AdminLogin();
     }
 }

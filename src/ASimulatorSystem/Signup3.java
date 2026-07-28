@@ -198,7 +198,7 @@ public class Signup3 extends JFrame implements ActionListener{
         getContentPane().setBackground(Color.WHITE);
         
         setSize(850,850);
-        setLocation(500,120);
+        setLocationRelativeTo(null);
         setVisible(true);
         
         b1.addActionListener(this);
