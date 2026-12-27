@@ -1,0 +1,38 @@
+CREATE DATABASE IF NOT EXISTS bankmanagementsystem;
+USE bankmanagementsystem;
+
+CREATE TABLE admin (
+    username VARCHAR(50) NOT NULL,
+    password VARCHAR(50) DEFAULT NULL,
+    PRIMARY KEY (username)
+);
+
+CREATE TABLE bank (
+    pin VARCHAR(10) DEFAULT NULL,
+    date VARCHAR(50) DEFAULT NULL,
+    type VARCHAR(20) DEFAULT NULL,
+    amount VARCHAR(20) DEFAULT NULL
+);
+
+CREATE TABLE login (
+    formno VARCHAR(20) DEFAULT NULL,
+    cardnumber VARCHAR(25) DEFAULT NULL,
+    pin VARCHAR(10) DEFAULT NULL
+);
+
+CREATE TABLE signup (
+    formno VARCHAR(20) DEFAULT NULL,
+    name VARCHAR(20) DEFAULT NULL,
+    father_name VARCHAR(20) DEFAULT NULL,
+    dob VARCHAR(20) DEFAULT NULL,
+    gender VARCHAR(20) DEFAULT NULL,
+    email VARCHAR(30) DEFAULT NULL
+);
+
+CREATE TABLE signup3 (
+    formno VARCHAR(20) DEFAULT NULL,
+    accountType VARCHAR(40) DEFAULT NULL,
+    cardnumber VARCHAR(25) DEFAULT NULL,
+    pin VARCHAR(10) DEFAULT NULL,
+    facility VARCHAR(100) DEFAULT NULL
+);

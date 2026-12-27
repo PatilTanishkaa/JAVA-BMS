@@ -12,9 +12,7 @@ public class Conn {
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             c = DriverManager.getConnection(
-               "jdbc:mysql://localhost:3306/bankmanagementsystem",
-                "root",
-                "your-password"
+              "jdbc:mysql://localhost:3306/bankmanagementsystem", "root", "tanu@2005"
             );
 
             s = c.createStatement();
